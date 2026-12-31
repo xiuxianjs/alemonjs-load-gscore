@@ -1,0 +1,21 @@
+node_modules/
+__pycache__/
+node_modules
+lib
+dist
+logs
+runtime
+*.log
+.env
+/GsCore
+/.data
+/alemon.config.yaml
+/.alemonx-id
+/.alemon
+
+# Local development
+.DS_Store
+.env.local
+.eslintcache
+.cache/
+coverage/
