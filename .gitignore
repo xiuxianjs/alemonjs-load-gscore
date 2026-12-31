@@ -10,3 +10,10 @@ runtime
 /alemon.config.yaml
 /.alemonx-id
 /.alemon
+
+# Local development
+.DS_Store
+.env.local
+.eslintcache
+.cache/
+coverage/
