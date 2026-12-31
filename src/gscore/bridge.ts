@@ -1,3 +1,4 @@
+import { coreText } from './commands'
 import { logger, EventsEnum } from 'alemonjs'
 import type { Next } from 'alemonjs'
 import { getBotID } from '../path'
@@ -7,7 +8,8 @@ import { toMessageReceive } from './protocol'
 
 export default async (event: EventsEnum, next: Next) => {
   try {
-    const message = toMessageReceive(event, getBotID())
+    const text = coreText(event.MessageText ?? '', () => manager.getCoreCommandPrefix().prefix)
+    const message = toMessageReceive({ ...event, MessageText: text }, getBotID())
     if (manager.transport === 'websocket') {
       await manager.send(message, event)
     } else {

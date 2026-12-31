@@ -83,3 +83,15 @@ test('keeps media handling intact when no raw segments are present', () => {
     { type: 'image', data: { type: 'url', content: 'https://example.com/a.png' } }
   ])
 })
+
+test('管理、认领及第三方转发仅接受半角斜杠指令', async () => {
+  const { adminCommand, ownerCommand, forwardedCommand, coreText } = await import('../lib/gscore/commands.js')
+  const rules = [adminCommand, ownerCommand, forwardedCommand]
+  assert.equal(coreText('/重置网页控制台密码', () => '#'), '#重置网页控制台密码')
+  assert.equal(coreText('/确认码 123456', () => '#'), '123456')
+  assert.equal(coreText('/面板 #1', () => '#'), '/面板 #1')
+  for (const [index, command] of ['gs帮助', '我是主人', '面板'].entries()) {
+    assert.deepEqual(rules.filter(rule => rule.test('/' + command)), [rules[index]])
+    for (const prefix of ['#', '＃', '!', '！', '／', '+', '*', '¥', '￥', '']) assert.equal(rules.some(rule => rule.test(prefix + command)), false)
+  }
+})

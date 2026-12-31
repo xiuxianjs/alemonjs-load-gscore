@@ -3,8 +3,8 @@ import { backgroundActions, runGSCoreAction, runGSCoreActionInBackground, type G
 import { manager } from '../gscore/manager'
 
 const help = [
-  '#gs 状态', '#gs 安装', '#gs 启动 / 停止 / 重启', '#gs 日志', '#gs 启用http',
-  '#gs 安装插件 <Git 仓库>', '#gs 更新插件 <目录名>', '#gs 删除插件 <目录名>'
+  '/gs 状态', '/gs 安装', '/gs 启动、/gs 停止、/gs 重启', '/gs 日志', '/gs 启用http',
+  '/gs 安装插件 <Git 仓库>', '/gs 更新插件 <目录名>', '/gs 删除插件 <目录名>'
 ].join('\n')
 
 export default async () => {
@@ -16,7 +16,7 @@ export default async () => {
   }
 
   const [message] = useMessage()
-  const command = current.MessageText.replace(/^(\/|#|＃)gs\s*/i, '').trim()
+  const command = current.MessageText.replace(/^(\/)gs\s*/i, '').trim()
   const reply = (text: string) => message.send({ format: Format.create().addText(text) })
   let action: GSCoreAction = 'status'
   let payload: Record<string, unknown> = {}
@@ -50,7 +50,7 @@ export default async () => {
     if (backgroundActions.includes(action)) {
       if (manager.isBusy) throw new Error(`正在${manager.busyTask}，请等待完成`)
       runGSCoreActionInBackground(action, payload)
-      await reply(`GsCore：已提交“${command || action}”任务，请稍后使用 #gs 状态或前端查看进度。`)
+      await reply(`GsCore：已提交“${command || action}”任务，请稍后使用 /gs 状态或前端查看进度。`)
       return
     }
     const status = await runGSCoreAction(action, payload)

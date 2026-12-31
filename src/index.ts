@@ -1,3 +1,4 @@
+import { adminCommand, ownerCommand, forwardedCommand } from './gscore/commands'
 import { defineChildren, defineRouter, lazy, logger, useMessage } from 'alemonjs'
 import apiRouter from './api-router'
 import { deliver } from './gscore/delivery'
@@ -6,18 +7,18 @@ import { getAutoStart, getRuntimeMode } from './path'
 
 const responseRouter = defineRouter([
   {
-    regular: /^(\/|#|＃)gs/i,
+    regular: adminCommand,
     selects: ['message.create', 'private.message.create'],
     handler: lazy(() => import('./response/admin'))
   },
   {
-    regular: /^\/我是主人\s*$/,
+    regular: ownerCommand,
     selects: ['message.create', 'private.message.create'],
     handler: lazy(() => import('./response/owner-claim'))
   },
   {
-    // 管理命令由上面的 #gs 路由独占，避免非主人消息在 next() 后又被转发给 GsCore。
-    regular: /^(?!(?:\/|#|＃)gs\b).*/i,
+    // 管理命令由上面的 /gs 路由独占，避免非主人消息在 next() 后又被转发给 GsCore。
+    regular: forwardedCommand,
     selects: ['message.create', 'private.message.create'],
     handler: lazy(() => import('./gscore/bridge'))
   }
@@ -50,7 +51,7 @@ export default defineChildren({
         const running = await manager.refresh()
         logger.info(running
           ? `[alemonjs-load-gscore] 已连接 GsCore ${manager.transport === 'websocket' ? 'WebSocket' : 'HTTP'} 服务`
-          : '[alemonjs-load-gscore] GsCore 未连接；请执行 #gs安装 或检查 GsCore 配置')
+          : '[alemonjs-load-gscore] GsCore 未连接；请执行 /gs安装 或检查 GsCore 配置')
       }
     })()
   }
