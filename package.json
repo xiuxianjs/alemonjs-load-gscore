@@ -1,6 +1,6 @@
 {
   "name": "alemonjs-load-gscore",
-  "version": "0.0.10",
+  "version": "0.0.11",
   "description": "GsCore加载器",
   "author": "alemonjs",
   "license": "",
@@ -44,5 +44,5 @@
     "koa-router": "^14.0.0",
     "ws": "^8.18.0"
   },
-  "gitHead": "1d8fdd7ca4341a73daac7dd450c3bdbb98c98bd0"
+  "gitHead": "01ae17294559f6350f25317d8b3fafbb3ffe92db"
 }
