@@ -92,6 +92,9 @@ export default function Manage() {
 
     <section className="card">
       <div className="section-title"><div><h2>连接</h2><p className="muted">面板与 GsCore 的消息通道</p></div><span className={`badge ${status?.transportReady ? 'status-online' : 'status-offline'}`}>{status?.transport === 'http' ? 'HTTP' : 'WebSocket'} · {status?.transportReady ? '已连接' : '未连接'}</span></div>
+      <div className="transport-line" data-ready={!!status?.transportReady}>
+        <strong>ALemonJS</strong><span>{status?.transport === 'http' ? 'HTTP' : 'WebSocket'}</span><strong>GsCore</strong>
+      </div>
       <div className="bridge-metrics"><div><span>传输方式</span><strong>{status?.transport === 'http' ? 'HTTP' : 'WebSocket'}</strong></div><div><span>插件目录</span><strong>{status?.plugins.length ?? '—'}</strong></div><div><span>重连次数</span><strong>{status?.transport === 'websocket' ? status.wsReconnectCount : '—'}</strong></div></div>
       {status?.wsLastError && <p className="muted">最近连接失败，系统会自动重试。</p>}
     </section>

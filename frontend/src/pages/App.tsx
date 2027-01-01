@@ -55,7 +55,7 @@ export default function App() {
     <SidebarDiv className={`sidebar${sidebarCollapsed ? ' collapsed' : ''}`}>
       <div className="brand-row">
         <button className="brand-badge" type="button" onClick={() => setDark(value => !value)} title="切换主题">⚡</button>
-        <div className="brand-copy"><div className="brand-name">GsCore</div><div className="brand-subtitle">AlemonJS</div></div>
+        <div className="brand-copy"><div className="brand-name">GsCore</div><div className="brand-subtitle">Python 运行时</div></div>
         <button className="sidebar-toggle" type="button" onClick={() => setSidebarCollapsed(value => !value)} aria-label={sidebarCollapsed ? '展开侧边栏' : '折叠侧边栏'} title={sidebarCollapsed ? '展开侧边栏' : '折叠侧边栏'}>{sidebarCollapsed ? '›' : '‹'}</button>
       </div>
       <div className="nav-group-label">运行管理</div>
@@ -66,6 +66,7 @@ export default function App() {
       <NavItem active={page === 'console'} onClick={() => go('console')} icon="🖥️" label="控制台" />
     </SidebarDiv>
     <div className="main-shell">
+      <header className="runtime-strip"><strong>GsCore</strong><span>运行时控制台</span><span>{title}</span></header>
       <div className="mobile-header">
         <HeaderDiv className="mobile-brand"><button className="brand-badge" type="button" onClick={() => setDark(value => !value)} aria-label="切换主题" title="切换主题">⚡</button><strong>GsCore</strong><span>控制台</span></HeaderDiv>
         <div className="mobile-tabs" role="tablist">{(['manage', 'logs', 'config', 'commands', 'console'] as PageKey[]).map(key => <button key={key} type="button" role="tab" aria-selected={page === key} className={`tab${page === key ? ' active' : ''}`} onClick={() => go(key)}>{{ manage: '管理', logs: '日志', config: '配置', commands: '指令', console: '控制台' }[key]}</button>)}</div>

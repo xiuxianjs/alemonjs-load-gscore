@@ -46,16 +46,28 @@ export default function Logs() {
   const [followTail, setFollowTail] = useState(true)
   const [notice, setNotice] = useState('')
   const [deleting, setDeleting] = useState('')
-  const loadingRef = useRef(false)
+  const [filter, setFilter] = useState('')
+  const request = useRef(0)
+  const pending = useRef<string | null>(null)
   const load = async (file = viewer.activeFile) => {
-    if (loadingRef.current) return
-    loadingRef.current = true
-    try { setViewer(await getLogs(file)); setNotice('') }
-    catch (error) { setNotice(error instanceof Error ? error.message : String(error)) }
-    finally { loadingRef.current = false }
+    if (pending.current === file || deleting) return
+    const id = ++request.current
+    pending.current = file
+    try {
+      const response = await getLogs(file)
+      if (id !== request.current) return
+      setViewer(response)
+      setNotice('')
+    } catch (error) {
+      if (id === request.current) setNotice(error instanceof Error ? error.message : String(error))
+    } finally {
+      if (id === request.current) pending.current = null
+    }
   }
   const remove = async (file: string) => {
     if (!window.confirm(`确定删除日志“${file}”吗？此操作无法恢复。`)) return
+    request.current++
+    pending.current = null
     setDeleting(file)
     try {
       setViewer(await deleteLog(file))
@@ -63,6 +75,16 @@ export default function Logs() {
     } catch (error) { setNotice(error instanceof Error ? error.message : String(error)) }
     finally { setDeleting('') }
   }
-  useEffect(() => { void load(); if (!autoRefresh) return; const timer = window.setInterval(() => void load(), 2500); return () => window.clearInterval(timer) }, [viewer.activeFile, autoRefresh])
-  return <div className="page-body">{notice && <div className="notice">{notice}</div>}<section className="log-viewer card-hover"><aside className="log-files"><div className="section-title"><div><h2>日志文件</h2><span className="muted">{viewer.files.length} 个文件</span></div></div>{viewer.files.map(file => <div key={file.name} className={`log-file${file.name === viewer.activeFile ? ' selected' : ''}`}><button className="log-file-select" onClick={() => setViewer(prev => ({ ...prev, activeFile: file.name }))}><strong>{file.name}</strong><span>{Math.max(1, Math.round(file.size / 1024))} KB</span></button><button className="button log-delete" disabled={Boolean(deleting)} onClick={() => void remove(file.name)}>{deleting === file.name ? '删除中…' : '删除'}</button></div>)}{!viewer.files.length && <div className="empty">暂无日志文件</div>}</aside><div className="log-content"><div className="section-title"><div><h2>日志查看</h2><span className="muted">{viewer.activeFile || '当前没有可显示的日志'}</span></div><div className="action-row"><span className="badge">{autoRefresh ? '自动刷新中' : '已暂停刷新'}</span><button className="button" onClick={() => void load()}>刷新</button><button className="button" onClick={() => setAutoRefresh(value => !value)}>{autoRefresh ? '暂停刷新' : '自动刷新'}</button><button className="button" onClick={() => setFollowTail(value => !value)}>{followTail ? '取消跟随' : '跟随到底'}</button></div></div>{viewer.truncated && <div className="log-meta">当前仅展示最新日志</div>}<div className="log-terminal"><div className="terminal-bar"><i /><i /><i /><span>{viewer.activeFile || 'log-output'}</span></div><VirtualLog content={viewer.content} followTail={followTail} onLeaveTail={() => setFollowTail(false)} /></div></div></section></div>
+  useEffect(() => {
+    if (deleting) return
+    void load()
+    const timer = autoRefresh ? window.setInterval(() => void load(), 2500) : undefined
+    return () => {
+      window.clearInterval(timer)
+      request.current++
+      pending.current = null
+    }
+  }, [viewer.activeFile, autoRefresh, deleting])
+  const content = filter.trim() ? viewer.content.split('\n').filter(line => line.toLowerCase().includes(filter.trim().toLowerCase())).join('\n') : viewer.content
+  return <div className="page-body">{notice && <div className="notice">{notice}</div>}<section className="log-viewer card-hover"><aside className="log-files"><div className="section-title"><div><h2>日志文件</h2><span className="muted">{viewer.files.length} 个文件</span></div></div>{viewer.files.map(file => <div key={file.name} className={`log-file${file.name === viewer.activeFile ? ' selected' : ''}`}><button className="log-file-select" onClick={() => setViewer(prev => ({ ...prev, activeFile: file.name, content: file.name === prev.activeFile ? prev.content : '' }))}><strong>{file.name}</strong><span>{Math.max(1, Math.round(file.size / 1024))} KB</span></button><button className="button log-delete" disabled={Boolean(deleting)} onClick={() => void remove(file.name)}>{deleting === file.name ? '删除中…' : '删除'}</button></div>)}{!viewer.files.length && <div className="empty">暂无日志文件</div>}</aside><div className="log-content"><div className="section-title"><div><h2>日志查看</h2><span className="muted">{viewer.activeFile || '当前没有可显示的日志'}</span></div><div className="action-row"><span className="badge">{autoRefresh ? '自动刷新中' : '已暂停刷新'}</span><button className="button" onClick={() => void load()}>刷新</button><button className="button" onClick={() => setAutoRefresh(value => !value)}>{autoRefresh ? '暂停刷新' : '自动刷新'}</button><button className="button" onClick={() => setFollowTail(value => !value)}>{followTail ? '取消跟随' : '跟随到底'}</button></div></div>{viewer.truncated && <div className="log-meta">当前仅展示最新日志</div>}<input type="search" className="command-filter" aria-label="筛选日志" placeholder="筛选当前日志内容" value={filter} onChange={event => setFilter(event.target.value)} /><div className="log-terminal"><div className="terminal-bar"><i /><i /><i /><span>{viewer.activeFile || 'log-output'}</span></div><VirtualLog content={content} followTail={followTail} onLeaveTail={() => setFollowTail(false)} /></div></div></section></div>
 }

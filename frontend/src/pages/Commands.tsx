@@ -16,10 +16,13 @@ const managementCommands = [
 ]
 
 function CommandList({ commands, onCopy }: { commands: string[][]; onCopy: (command: string) => void }) {
+  if (!commands.length) return <p className="field-hint">此分类没有匹配的指令</p>
   return <div className="command-list">{commands.map(([command, result]) => <div className="command-row" key={command}><div><code>{command}</code><span>{result}</span></div><button className="button" type="button" onClick={() => void onCopy(command)}>复制</button></div>)}</div>
 }
 
 export default function Commands() {
+  const [query, setQuery] = useState('')
+  const matches = (row: string[]) => row.join(' ').toLowerCase().includes(query.trim().toLowerCase())
   const [notice, setNotice] = useState('')
   const [corePrefix, setCorePrefix] = useState<CoreCommandPrefix | null>(null)
   useEffect(() => {
@@ -36,8 +39,9 @@ export default function Commands() {
     : []
 
   return <div className="page-body commands-page">
+    <input className="command-filter" type="search" aria-label="搜索指令" placeholder="搜索指令或用途" value={query} onChange={e => setQuery(e.target.value)} />
     {notice && <div className="error-notice" role="status">{notice}</div>}
-    <section className="card command-card"><div className="section-title"><div><h2>管理指令</h2><p className="field-hint">发送给机器人；仅 AlemonJS 主人可用</p></div></div><CommandList commands={managementCommands} onCopy={copy} /></section>
-    <section className="card command-card"><div className="section-title"><div><h2>GsCore 指令</h2><p className="field-hint">私聊机器人；需是 GsCore 主人</p></div></div>{corePrefix === null ? <p className="field-hint">正在读取 core_command 指令前缀…</p> : corePrefix.available ? <CommandList commands={coreCommands} onCopy={copy} /> : <p className="field-hint">无法读取 core_command 插件配置，因此不展示可能不正确的指令。</p>}</section>
+    <section className="card command-card"><div className="section-title"><div><h2>管理指令</h2><p className="field-hint">发送给机器人；仅 AlemonJS 主人可用</p></div></div><CommandList commands={managementCommands.filter(matches)} onCopy={copy} /></section>
+    <section className="card command-card"><div className="section-title"><div><h2>GsCore 指令</h2><p className="field-hint">私聊机器人；需是 GsCore 主人</p></div></div>{corePrefix === null ? <p className="field-hint">正在读取 core_command 指令前缀…</p> : corePrefix.available ? <CommandList commands={coreCommands.filter(matches)} onCopy={copy} /> : <p className="field-hint">无法读取 core_command 插件配置，因此不展示可能不正确的指令。</p>}</section>
   </div>
 }
